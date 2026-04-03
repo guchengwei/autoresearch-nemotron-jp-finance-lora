@@ -127,9 +127,23 @@ bash scripts/run_fin_benchmark.sh
 ## 重要な注意点
 
 - CHABSA の `f1` は通常の 0〜1 F1 ではありません。ハーネス内で `2class_adjusted_macro_f1_score_for_chabsa` が使われており、macro F1 を `1.5` 倍しています。
-- API 用ラッパーは外部モデルをざっくり試すための補助であり、この研究の中心ではありません。
-- `japanese-lm-fin-harness/api_models.py` の API 経路は、選択肢ごとの真の token loglikelihood を比較していません。いったん回答文を生成させてから、その出力の中にどの選択肢文字列が現れたかで判定しています。
-- そのため、現状のハーネスではローカル HF 評価と API 評価を完全に同条件で戦わせているとは言えません。公平に比べるには、両者を同じ採点方式にそろえる必要があります。
+- 公式の `japanese-lm-fin-harness` リーダーボードは、ローカル HF モデルと API 経由モデルを同じ表で扱っています。このリポジトリでも、外部 API を試すときはその公式運用に合わせます。
+- ただし `japanese-lm-fin-harness/api_models.py` の API 経路は、選択肢ごとの真の token loglikelihood を比較していません。いったん回答文を生成させてから、その出力の中にどの選択肢文字列が現れたかで判定しています。
+- そのため、API 結果は公式ハーネス準拠の比較値として扱えますが、ローカル HF の likelihood 評価と完全に同一条件の厳密比較ではありません。
+
+## API の補助評価
+
+外部 API モデルを公式ハーネス準拠の条件でざっと試したいときは、`scripts/run_api_fin_benchmark.sh` を使えます。
+
+例:
+
+```bash
+RUN_NAME=api_openrouter_sonnet \
+API_PROVIDER=openrouter \
+API_MODEL=anthropic/claude-sonnet-4 \
+OPENROUTER_API_KEY=... \
+bash scripts/run_api_fin_benchmark.sh
+```
 
 ## GitHub 公開向けメモ
 

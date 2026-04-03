@@ -181,6 +181,11 @@ Supported providers include:
 - `self-hosted-chat-1`
 - `nvidia-openai`
 
+Official-comparison note:
+- the upstream `japanese-lm-fin-harness` leaderboard mixes local HF models and API-backed models in one table
+- this repo may run API checks under that same official convention
+- the API path still uses the upstream generation-and-match approximation rather than true multiple-choice loglikelihood scoring
+
 ## W&B tracking contract
 
 Training and benchmark must both be tracked.

@@ -125,9 +125,23 @@ Two details matter:
 ## Important caveats
 
 - CHABSA `f1` is not a standard bounded F1. The harness uses `2class_adjusted_macro_f1_score_for_chabsa`, which multiplies macro F1 by `1.5`.
-- The optional API wrapper exists for rough external-model probes, not as the main research path.
-- In `japanese-lm-fin-harness/api_models.py`, the API path does not score choices by true token loglikelihood. It asks the model to generate text, then checks which answer string appears in the response first.
-- Because of that, local HF runs and API runs are not an equal-head-to-head comparison under the current harness. For a fair comparison, both sides must use the same scoring method.
+- The official `japanese-lm-fin-harness` leaderboard mixes local HF models and API-backed models in the same benchmark table, so this repo follows that convention when testing external APIs.
+- In `japanese-lm-fin-harness/api_models.py`, the API path does not score multiple-choice options with true token loglikelihood. It generates a response, then resolves the answer by matching candidate choice strings in the output text.
+- So API results here are aligned with the official harness convention, but they should still be read as official-harness comparable rather than strictly apples-to-apples with local HF likelihood scoring.
+
+## Optional API checks
+
+This repo keeps `scripts/run_api_fin_benchmark.sh` for cases where you want to test frontier API models under the same official harness setup.
+
+Example:
+
+```bash
+RUN_NAME=api_openrouter_sonnet \
+API_PROVIDER=openrouter \
+API_MODEL=anthropic/claude-sonnet-4 \
+OPENROUTER_API_KEY=... \
+bash scripts/run_api_fin_benchmark.sh
+```
 
 ## Publishing notes
 
