@@ -13,14 +13,14 @@ The target environment is one H100 80GB GPU. The benchmark is the local patched 
 Keep `program.md` at the repository root.
 
 Operational layout:
-- root wrappers: `46_setup_nemotron9b_jafin_env.sh`, `run_train_jafin.sh`, `47_run_fin_benchmark.sh`, `48_run_api_fin_benchmark.sh`, `train_jafin_nemotron_lora.py`, `score_benchmark.py`
+- root docs and metadata: `program.md`, `README.md`, `README.ja.md`, `.gitignore`, `.env.example`
 - implementation code: `scripts/` and `src/autoresearch_nemotron_jp/`
 - research bookkeeping: `research/`
 - benchmark harness: `japanese-lm-fin-harness/` at root
 
-Compatibility rule:
-- root wrapper commands must keep working
-- search-loop changes should target the implementation files under `src/` rather than editing wrapper stubs
+Execution rule:
+- use the commands under `scripts/` and `src/` directly
+- do not reintroduce redundant root-level wrappers
 
 ## Success criterion
 
@@ -45,11 +45,11 @@ Lower-level sanity checks:
 ## Trust boundary
 
 Treat these files as fixed and do not modify them during the search loop:
-- `46_setup_nemotron9b_jafin_env.sh`
-- `run_train_jafin.sh`
-- `47_run_fin_benchmark.sh`
-- `48_run_api_fin_benchmark.sh`
-- `score_benchmark.py`
+- `scripts/setup_env.sh`
+- `scripts/run_train_jafin.sh`
+- `scripts/run_fin_benchmark.sh`
+- `scripts/run_api_fin_benchmark.sh`
+- `src/autoresearch_nemotron_jp/score_benchmark.py`
 - `japanese-lm-fin-harness/jlm_fin_eval/tasks/**/*.yaml`
 - `japanese-lm-fin-harness/jlm_fin_eval/datasets/chabsa/chabsa.py`
 - `japanese-lm-fin-harness/jlm_fin_eval/datasets/cpa/cpa_audit.py`
@@ -89,14 +89,14 @@ A candidate is accepted only if:
 - `score_primary` improves by at least `0.002` absolute, or
 - `score_primary` is within `0.002` of the current best and at least two component tasks improve without a meaningful regression elsewhere
 
-Use `score_benchmark.py` for the acceptance decision.
+Use `src/autoresearch_nemotron_jp/score_benchmark.py` for the acceptance decision.
 
 ## Training launcher
 
 The blessed train entrypoint is:
 
 ```bash
-bash run_train_jafin.sh
+bash scripts/run_train_jafin.sh
 ```
 
 The launcher already encodes the current default recipe:
@@ -116,8 +116,8 @@ Pass extra trainer overrides after the script name.
 Examples:
 
 ```bash
-RUN_NAME=jafin_official_full_len1024_r32_lr3e-5_1xh100 bash run_train_jafin.sh
-RUN_NAME=jafin_try_lr2e-5_ep3 bash run_train_jafin.sh --learning_rate 2e-5 --num_train_epochs 3
+RUN_NAME=jafin_official_full_len1024_r32_lr3e-5_1xh100 bash scripts/run_train_jafin.sh
+RUN_NAME=jafin_try_lr2e-5_ep3 bash scripts/run_train_jafin.sh --learning_rate 2e-5 --num_train_epochs 3
 ```
 
 ## Benchmark launcher
@@ -128,7 +128,7 @@ Run base:
 RUN_NAME=<RUN_NAME> \
 BENCH_MODE=base \
 TASKS='chabsa-1.0-0.2,cma_basics-1.0-0.2.1,cpa_audit-1.0-0.2.1,fp2-1.0-0.2.1,security_sales_1-1.0-0.2.1' \
-bash 47_run_fin_benchmark.sh
+bash scripts/run_fin_benchmark.sh
 ```
 
 Run merged:
@@ -137,13 +137,13 @@ Run merged:
 RUN_NAME=<RUN_NAME> \
 BENCH_MODE=merged \
 TASKS='chabsa-1.0-0.2,cma_basics-1.0-0.2.1,cpa_audit-1.0-0.2.1,fp2-1.0-0.2.1,security_sales_1-1.0-0.2.1' \
-bash 47_run_fin_benchmark.sh
+bash scripts/run_fin_benchmark.sh
 ```
 
 The benchmark wrapper will:
 - run `main.py`
 - write `benchmark/base/result.json` or `benchmark/merged/result.json`
-- call `score_benchmark.py`
+- call `src/autoresearch_nemotron_jp/score_benchmark.py`
 - write `score_summary.json`
 - log benchmark metrics and artifacts to W&B
 
@@ -161,13 +161,13 @@ RUN_NAME=<RUN_NAME> \
 API_PROVIDER=openrouter \
 API_MODEL=anthropic/claude-sonnet-4 \
 TASKS='chabsa-1.0-0.2,cma_basics-1.0-0.2.1,cpa_audit-1.0-0.2.1,fp2-1.0-0.2.1,security_sales_1-1.0-0.2.1' \
-bash 48_run_api_fin_benchmark.sh
+bash scripts/run_api_fin_benchmark.sh
 ```
 
 The API benchmark wrapper will:
 - run `api_models.py`
 - write `benchmark/api/result.json`
-- call `score_benchmark.py`
+- call `src/autoresearch_nemotron_jp/score_benchmark.py`
 - write `score_summary.json`
 - log benchmark metrics and artifacts to W&B
 
@@ -186,12 +186,12 @@ Supported providers include:
 Training and benchmark must both be tracked.
 
 Training:
-- `train_jafin_nemotron_lora.py` logs to W&B via `--report_to wandb`
+- `src/autoresearch_nemotron_jp/train_jafin_nemotron_lora.py` logs to W&B via `--report_to wandb`
 - use the same `RUN_NAME` for the training run and benchmark group
 
 Benchmark:
-- `47_run_fin_benchmark.sh` calls `score_benchmark.py --wandb-log`
-- `48_run_api_fin_benchmark.sh` calls `score_benchmark.py --wandb-log`
+- `scripts/run_fin_benchmark.sh` calls `src/autoresearch_nemotron_jp/score_benchmark.py --wandb-log`
+- `scripts/run_api_fin_benchmark.sh` calls `src/autoresearch_nemotron_jp/score_benchmark.py --wandb-log`
 - benchmark runs must log:
   - `benchmark/score_primary`
   - per-task component metric values
@@ -207,10 +207,10 @@ For each experiment:
 1. Start from a clean git state.
 2. Edit only `src/autoresearch_nemotron_jp/train_jafin_nemotron_lora.py`.
 3. Choose a new `RUN_NAME`.
-4. Run training with `bash run_train_jafin.sh`.
+4. Run training with `bash scripts/run_train_jafin.sh`.
 5. Run base benchmark if it does not already exist for that benchmark contract.
 6. Run merged benchmark.
-7. Score using the `score_summary.json` written by `47_run_fin_benchmark.sh`.
+7. Score using the `score_summary.json` written by `scripts/run_fin_benchmark.sh`.
 8. Append one row to `research/results.tsv`.
 9. Add a short note to `research/notes.md`.
 10. If accepted, update `research/best.txt` and `research/current_best_benchmark.json`.

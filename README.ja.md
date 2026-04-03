@@ -31,7 +31,6 @@
 - `scripts/`: 実装本体のシェルスクリプト
 - `src/autoresearch_nemotron_jp/`: 実装本体の Python コード
 - `research/`: 保存しているベンチマーク結果と実験ログ
-- `run_train_jafin.sh`、`47_run_fin_benchmark.sh`、`48_run_api_fin_benchmark.sh` などのルート直下ファイル: 既存コマンドを壊さないための互換ラッパー
 - `japanese-lm-fin-harness/`: ルート直下に置くベンチマーク用 harness
 
 ## クイックスタート
@@ -47,7 +46,7 @@ git clone https://github.com/pfnet-research/japanese-lm-fin-harness.git
 4. ベンチマーク環境を準備
 
 ```bash
-bash 46_setup_nemotron9b_jafin_env.sh
+bash scripts/setup_env.sh
 ```
 
 5. API 評価を使う場合は `.env.example` を `.env` にコピーして鍵を設定
@@ -57,7 +56,7 @@ bash 46_setup_nemotron9b_jafin_env.sh
 学習:
 
 ```bash
-RUN_NAME=my_run bash run_train_jafin.sh --enable_thinking
+RUN_NAME=my_run bash scripts/run_train_jafin.sh --enable_thinking
 ```
 
 merged checkpoint の評価:
@@ -66,7 +65,7 @@ merged checkpoint の評価:
 RUN_NAME=my_run \
 BENCH_MODE=merged \
 TASKS='chabsa-1.0-0.2,cma_basics-1.0-0.2.1,cpa_audit-1.0-0.2.1,fp2-1.0-0.2.1,security_sales_1-1.0-0.2.1' \
-bash 47_run_fin_benchmark.sh
+bash scripts/run_fin_benchmark.sh
 ```
 
 ## 現在のベスト再現手順
@@ -90,7 +89,7 @@ TARGET_PRESET=attn_mamba_safe \
 FORCE_TORCH_MAMBA=0 \
 NUM_EPOCHS=2 \
 LEARNING_RATE=5e-5 \
-bash run_train_jafin.sh \
+bash scripts/run_train_jafin.sh \
   --enable_thinking \
   --save_strategy steps \
   --eval_strategy steps \
@@ -101,7 +100,7 @@ bash run_train_jafin.sh \
 次に checkpoint `100` を merged export します。
 
 ```bash
-python train_jafin_nemotron_lora.py \
+python src/autoresearch_nemotron_jp/train_jafin_nemotron_lora.py \
   --output_dir /gen-ai/finance/outputs/iter16_attn_mamba_safe_ep2_lr5e-5_enable_thinking_ckpt100 \
   --run_name iter16_attn_mamba_safe_ep2_lr5e-5_enable_thinking_ckpt100 \
   --target_preset attn_mamba_safe \
@@ -119,7 +118,7 @@ RUN_NAME=iter16_attn_mamba_safe_ep2_lr5e-5_enable_thinking_ckpt100 \
 BENCH_MODE=merged \
 MODEL_PATH=/gen-ai/finance/outputs/iter16_attn_mamba_safe_ep2_lr5e-5_enable_thinking_ckpt100/merged \
 TASKS='chabsa-1.0-0.2,cma_basics-1.0-0.2.1,cpa_audit-1.0-0.2.1,fp2-1.0-0.2.1,security_sales_1-1.0-0.2.1' \
-bash 47_run_fin_benchmark.sh
+bash scripts/run_fin_benchmark.sh
 ```
 
 補足:
@@ -129,7 +128,7 @@ bash 47_run_fin_benchmark.sh
 
 ## API モデル評価フロー
 
-`japanese-lm-fin-harness` には API アダプタが既に入っています。`48_run_api_fin_benchmark.sh` はその経路を、ローカル評価と同じ出力構成と採点フローで使えるようにしたラッパーです。
+`japanese-lm-fin-harness` には API アダプタが既に入っています。`scripts/run_api_fin_benchmark.sh` はその経路を、ローカル評価と同じ出力構成と採点フローで使えるようにしたラッパーです。
 
 OpenAI 例:
 
@@ -137,7 +136,7 @@ OpenAI 例:
 RUN_NAME=api_gpt52 \
 API_PROVIDER=openai \
 API_MODEL=gpt-5.2 \
-bash 48_run_api_fin_benchmark.sh
+bash scripts/run_api_fin_benchmark.sh
 ```
 
 OpenRouter 例:
@@ -147,7 +146,7 @@ RUN_NAME=api_openrouter_sonnet \
 API_PROVIDER=openrouter \
 API_MODEL=anthropic/claude-sonnet-4 \
 OPENROUTER_API_KEY=... \
-bash 48_run_api_fin_benchmark.sh
+bash scripts/run_api_fin_benchmark.sh
 ```
 
 Anthropic 例:
@@ -156,7 +155,7 @@ Anthropic 例:
 RUN_NAME=api_claude_sonnet4 \
 API_PROVIDER=anthropic \
 API_MODEL=claude-sonnet-4-20250514 \
-bash 48_run_api_fin_benchmark.sh
+bash scripts/run_api_fin_benchmark.sh
 ```
 
 NVIDIA API Catalog / OpenAI 互換 endpoint 例:
@@ -166,7 +165,7 @@ RUN_NAME=api_nemotron_super \
 API_PROVIDER=nvidia-openai \
 API_MODEL=nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16 \
 SELFHOSTED_API_BASE=https://integrate.api.nvidia.com/v1 \
-bash 48_run_api_fin_benchmark.sh
+bash scripts/run_api_fin_benchmark.sh
 ```
 
 よく使う設定:
