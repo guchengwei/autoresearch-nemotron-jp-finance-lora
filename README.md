@@ -142,13 +142,3 @@ API_MODEL=anthropic/claude-sonnet-4 \
 OPENROUTER_API_KEY=... \
 bash scripts/run_api_fin_benchmark.sh
 ```
-
-## Publishing notes
-
-This repo is prepared for GitHub upload with generated outputs, logs, local environments, and secrets ignored via `.gitignore`.
-
-Suggested repository name:
-
-- `autoresearch-nemotron-jp-finance-lora`
-
-If you want to publish benchmark artifacts separately, keep them in releases or a dataset bucket rather than committing `outputs/` and `wandb/`.

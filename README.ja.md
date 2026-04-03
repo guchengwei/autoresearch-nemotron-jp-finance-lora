@@ -144,13 +144,3 @@ API_MODEL=anthropic/claude-sonnet-4 \
 OPENROUTER_API_KEY=... \
 bash scripts/run_api_fin_benchmark.sh
 ```
-
-## GitHub 公開向けメモ
-
-`.gitignore` により、生成済みの outputs、logs、wandb、ローカル環境、秘密情報はコミット対象から外れるようにしています。
-
-候補リポジトリ名:
-
-- `autoresearch-nemotron-jp-finance-lora`
-
-大きいベンチマーク成果物は `outputs/` を直接コミットせず、Release や外部ストレージに分けて扱う運用を推奨します。
