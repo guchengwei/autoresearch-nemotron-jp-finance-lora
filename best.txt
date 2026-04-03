@@ -1,3 +1,0 @@
-# Write the absolute path to the current best merged checkpoint here.
-# Example:
-# /gen-ai/finance/outputs/jafin_official_full_len1024_r32_lr3e-5_1xh100/merged
