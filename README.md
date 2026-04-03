@@ -8,7 +8,7 @@ This repo packages an AutoResearch-style workflow for:
 
 - LoRA fine-tuning `nvidia/NVIDIA-Nemotron-Nano-9B-v2-Japanese` on `Sakaji-Lab/JaFIn`
 - benchmarking against a separately cloned and locally patched `japanese-lm-fin-harness`
-- comparing local merged checkpoints and API-backed frontier models under the same 5-task contract
+- keeping the research loop reproducible and inspectable
 
 The current research benchmark contract is:
 
@@ -48,8 +48,6 @@ git clone https://github.com/pfnet-research/japanese-lm-fin-harness.git
 ```bash
 bash scripts/setup_env.sh
 ```
-
-5. Copy `.env.example` to `.env` if you plan to evaluate API models.
 
 ## Local fine-tune workflow
 
@@ -124,60 +122,12 @@ Two details matter:
 - the best point is an intermediate checkpoint, not the end-of-training checkpoint
 - `research/current_best_benchmark.json` is the canonical accepted-best benchmark snapshot used for comparison
 
-## API model workflow
-
-The harness already includes API adapters. `scripts/run_api_fin_benchmark.sh` wraps that path into the same output layout and scoring flow as the local benchmark scripts.
-
-OpenAI example:
-
-```bash
-RUN_NAME=api_gpt52 \
-API_PROVIDER=openai \
-API_MODEL=gpt-5.2 \
-bash scripts/run_api_fin_benchmark.sh
-```
-
-OpenRouter example:
-
-```bash
-RUN_NAME=api_openrouter_sonnet \
-API_PROVIDER=openrouter \
-API_MODEL=anthropic/claude-sonnet-4 \
-OPENROUTER_API_KEY=... \
-bash scripts/run_api_fin_benchmark.sh
-```
-
-Anthropic example:
-
-```bash
-RUN_NAME=api_claude_sonnet4 \
-API_PROVIDER=anthropic \
-API_MODEL=claude-sonnet-4-20250514 \
-bash scripts/run_api_fin_benchmark.sh
-```
-
-NVIDIA API Catalog / OpenAI-compatible example:
-
-```bash
-RUN_NAME=api_nemotron_super \
-API_PROVIDER=nvidia-openai \
-API_MODEL=nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16 \
-SELFHOSTED_API_BASE=https://integrate.api.nvidia.com/v1 \
-bash scripts/run_api_fin_benchmark.sh
-```
-
-Useful knobs:
-
-- `API_MAX_GEN_TOKS=256`
-- `API_BASE_URL=...`
-- `BASELINE_JSON=/path/to/baseline.json`
-- `BENCH_WANDB_LOG=0`
-
 ## Important caveats
 
 - CHABSA `f1` is not a standard bounded F1. The harness uses `2class_adjusted_macro_f1_score_for_chabsa`, which multiplies macro F1 by `1.5`.
-- API-backed evaluation in `japanese-lm-fin-harness/api_models.py` is not true token loglikelihood scoring. For multiple-choice tasks, it generates text and then resolves the predicted answer by matching the returned text against the available choices.
-- That means local HF runs and API runs are still useful to compare under the same harness, but the API path is a generation-based approximation, not identical to logprob-based local scoring.
+- The optional API wrapper exists for rough external-model probes, not as the main research path.
+- In `japanese-lm-fin-harness/api_models.py`, the API path does not score choices by true token loglikelihood. It asks the model to generate text, then checks which answer string appears in the response first.
+- Because of that, local HF runs and API runs are not an equal-head-to-head comparison under the current harness. For a fair comparison, both sides must use the same scoring method.
 
 ## Publishing notes
 

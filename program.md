@@ -213,7 +213,7 @@ For each experiment:
 7. Score using the `score_summary.json` written by `scripts/run_fin_benchmark.sh`.
 8. Append one row to `research/results.tsv`.
 9. Add a short note to `research/notes.md`.
-10. If accepted, update `research/best.txt` and `research/current_best_benchmark.json`.
+10. If accepted, update `research/current_best_benchmark.json`.
 11. If rejected, revert the code change.
 
 ## Search space suggestions

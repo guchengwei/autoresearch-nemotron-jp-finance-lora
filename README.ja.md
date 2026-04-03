@@ -8,7 +8,7 @@
 
 - `nvidia/NVIDIA-Nemotron-Nano-9B-v2-Japanese` を `Sakaji-Lab/JaFIn` で LoRA 微調整
 - 別途 clone した `japanese-lm-fin-harness` にローカルパッチを当てて使う評価
-- ローカル merged checkpoint と API 経由の外部 LLM を同一 5 タスク契約で比較
+- 実験ループを再現しやすい形で維持
 
 現在の固定ベンチマーク契約:
 
@@ -48,8 +48,6 @@ git clone https://github.com/pfnet-research/japanese-lm-fin-harness.git
 ```bash
 bash scripts/setup_env.sh
 ```
-
-5. API 評価を使う場合は `.env.example` を `.env` にコピーして鍵を設定
 
 ## ローカル学習フロー
 
@@ -126,60 +124,12 @@ bash scripts/run_fin_benchmark.sh
 - ベスト値は end-of-training ではなく、中間 checkpoint のピークです
 - `research/current_best_benchmark.json` が比較用の canonical な accepted-best snapshot です
 
-## API モデル評価フロー
-
-`japanese-lm-fin-harness` には API アダプタが既に入っています。`scripts/run_api_fin_benchmark.sh` はその経路を、ローカル評価と同じ出力構成と採点フローで使えるようにしたラッパーです。
-
-OpenAI 例:
-
-```bash
-RUN_NAME=api_gpt52 \
-API_PROVIDER=openai \
-API_MODEL=gpt-5.2 \
-bash scripts/run_api_fin_benchmark.sh
-```
-
-OpenRouter 例:
-
-```bash
-RUN_NAME=api_openrouter_sonnet \
-API_PROVIDER=openrouter \
-API_MODEL=anthropic/claude-sonnet-4 \
-OPENROUTER_API_KEY=... \
-bash scripts/run_api_fin_benchmark.sh
-```
-
-Anthropic 例:
-
-```bash
-RUN_NAME=api_claude_sonnet4 \
-API_PROVIDER=anthropic \
-API_MODEL=claude-sonnet-4-20250514 \
-bash scripts/run_api_fin_benchmark.sh
-```
-
-NVIDIA API Catalog / OpenAI 互換 endpoint 例:
-
-```bash
-RUN_NAME=api_nemotron_super \
-API_PROVIDER=nvidia-openai \
-API_MODEL=nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16 \
-SELFHOSTED_API_BASE=https://integrate.api.nvidia.com/v1 \
-bash scripts/run_api_fin_benchmark.sh
-```
-
-よく使う設定:
-
-- `API_MAX_GEN_TOKS=256`
-- `API_BASE_URL=...`
-- `BASELINE_JSON=/path/to/baseline.json`
-- `BENCH_WANDB_LOG=0`
-
 ## 重要な注意点
 
 - CHABSA の `f1` は通常の 0〜1 F1 ではありません。ハーネス内で `2class_adjusted_macro_f1_score_for_chabsa` が使われており、macro F1 を `1.5` 倍しています。
-- `japanese-lm-fin-harness/api_models.py` の API 評価は真の token loglikelihood ではありません。生成テキストの中から選択肢文字列をマッチさせて multiple-choice を解いています。
-- そのため、ローカル HF 評価と API 評価は同じハーネス上で比較できますが、API 側は logprob 評価の厳密な代替ではなく、生成ベースの近似です。
+- API 用ラッパーは外部モデルをざっくり試すための補助であり、この研究の中心ではありません。
+- `japanese-lm-fin-harness/api_models.py` の API 経路は、選択肢ごとの真の token loglikelihood を比較していません。いったん回答文を生成させてから、その出力の中にどの選択肢文字列が現れたかで判定しています。
+- そのため、現状のハーネスではローカル HF 評価と API 評価を完全に同条件で戦わせているとは言えません。公平に比べるには、両者を同じ採点方式にそろえる必要があります。
 
 ## GitHub 公開向けメモ
 
