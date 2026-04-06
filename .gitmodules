@@ -1,0 +1,4 @@
+[submodule "japanese-lm-fin-harness"]
+	path = japanese-lm-fin-harness
+	url = https://github.com/guchengwei/japanese-lm-fin-harness.git
+	branch = main
