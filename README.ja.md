@@ -127,9 +127,14 @@ bash scripts/run_fin_benchmark.sh
 ## 重要な注意点
 
 - CHABSA の `f1` は通常の 0〜1 F1 ではありません。ハーネス内で `2class_adjusted_macro_f1_score_for_chabsa` が使われており、macro F1 を `1.5` 倍しています。
+- このリポジトリの benchmark contract は upstream の `pfnet-research/japanese-lm-fin-harness` と完全一致ではありません。ローカル checkout には、AutoResearch 開始時点から使っていた task / dataset patch が入っています。
+  CHABSA では neutral・空 target・空 sentence・不正 label を [chabsa.py](/gen-ai/finance/japanese-lm-fin-harness/jlm_fin_eval/datasets/chabsa/chabsa.py) で除外しています。
+  CPA audit では表計算の値を正規化し、選択肢欠損や answer 不正の行を [cpa_audit.py](/gen-ai/finance/japanese-lm-fin-harness/jlm_fin_eval/datasets/cpa/cpa_audit.py) で除外しています。
+  さらに [cpa_audit.yaml](/gen-ai/finance/japanese-lm-fin-harness/jlm_fin_eval/tasks/cpa_audit/cpa_audit.yaml), [fp2.yaml](/gen-ai/finance/japanese-lm-fin-harness/jlm_fin_eval/tasks/fp2/fp2.yaml), [security_sales_1.yaml](/gen-ai/finance/japanese-lm-fin-harness/jlm_fin_eval/tasks/security_sales_1/security_sales_1.yaml) で `dataset_kwargs.trust_remote_code: true` を有効にしています。
 - 公式の `japanese-lm-fin-harness` リーダーボードは、ローカル HF モデルと API 経由モデルを同じ表で扱っています。このリポジトリでも、外部 API を試すときはその公式運用に合わせます。
 - ただし `japanese-lm-fin-harness/api_models.py` の API 経路は、選択肢ごとの真の token loglikelihood を比較していません。いったん回答文を生成させてから、その出力の中にどの選択肢文字列が現れたかで判定しています。
 - そのため、API 結果は公式ハーネス準拠の比較値として扱えますが、ローカル HF の likelihood 評価と完全に同一条件の厳密比較ではありません。
+- API ベンチマーク経路には、このリポジトリ側で小さな互換修正を入れています。`scripts/run_api_fin_benchmark.sh` は OpenAI 互換 provider をハーネス側の `openai` backend に正しく流し、必要なら `.env` から API key も読めるようにしました。さらに、ローカル checkout の `japanese-lm-fin-harness/api_models.py` に、OpenAI 互換の routed model ID が tokenizer 選択や非 Azure endpoint の client 初期化で落ちないための互換パッチを入れています。
 
 ## API の補助評価
 

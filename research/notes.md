@@ -621,6 +621,31 @@ Keep a candidate only if:
 - Notes:
   This branch is still negative, but it is the cleanest exploratory sampling result in the block. Unlike `mc_boost`, it created a real distribution shift: weight max `2.0`, weight p90 `1.55`, and effective sample size dropped to about `1194`. It modestly improved `fp2_acc_norm` while only slightly denting `chabsa_f1`, so if sampling is explored again this is the branch to refine, not the MC heuristic.
 
+### Benchmark harness diff versus upstream
+- Context:
+  The local `japanese-lm-fin-harness` checkout used for the AutoResearch loop is not identical to upstream `pfnet-research/japanese-lm-fin-harness`. This mattered before the current API-benchmark work and should be treated as part of the fixed benchmark contract for all historical results in this repo.
+- Upstream diff observed:
+  CHABSA dataset loading in [chabsa.py](/gen-ai/finance/japanese-lm-fin-harness/jlm_fin_eval/datasets/chabsa/chabsa.py) was patched to sort files and to drop neutral, empty-target, empty-sentence, and invalid-label rows.
+  CPA audit dataset loading in [cpa_audit.py](/gen-ai/finance/japanese-lm-fin-harness/jlm_fin_eval/datasets/cpa/cpa_audit.py) was patched to normalize spreadsheet values and skip malformed rows such as missing choices, invalid answers, or flagged abnormal rows.
+  Task configs in [cpa_audit.yaml](/gen-ai/finance/japanese-lm-fin-harness/jlm_fin_eval/tasks/cpa_audit/cpa_audit.yaml), [fp2.yaml](/gen-ai/finance/japanese-lm-fin-harness/jlm_fin_eval/tasks/fp2/fp2.yaml), and [security_sales_1.yaml](/gen-ai/finance/japanese-lm-fin-harness/jlm_fin_eval/tasks/security_sales_1/security_sales_1.yaml) were patched to pass `dataset_kwargs.trust_remote_code: true`.
+- Interpretation:
+  The accepted benchmark numbers in `research/base_benchmark.json`, `research/current_best_benchmark.json`, and the experiment ledger were produced against this patched local harness contract, not a pristine upstream checkout.
+
+### 2026-04-03 API benchmark compatibility notes
+- Context:
+  Trying to benchmark OpenAI-compatible routed API models under the local patched `japanese-lm-fin-harness`, including free-route models.
+- Problems found:
+  `scripts/run_api_fin_benchmark.sh` passed `--model openrouter`, but the harness only accepts `openai`, `azure-openai`, `vertexai`, `anthropic`, and self-hosted variants.
+  The harness imported some provider SDKs unconditionally, so missing local packages surfaced before any benchmark request.
+  The local `api_models.py` OpenAI path inherited Azure initialization in a way that broke non-Azure endpoints.
+  Routed model IDs also broke the default tokenizer path before requests were sent.
+  When an API key existed only in `.env`, the launcher did not map it into the env var actually consumed by the OpenAI-compatible client path, so authenticated requests failed.
+- Repo changes made:
+  Patched `scripts/run_api_fin_benchmark.sh` so OpenAI-compatible routed providers use the harness `openai` backend, and so API keys can be sourced from either `/gen-ai/finance/.env` or `japanese-lm-fin-harness/.env`.
+  Patched the local `japanese-lm-fin-harness/api_models.py` checkout so OpenAI-compatible routed URLs skip the failing tokenizer default and so Azure client initialization only happens for Azure endpoints.
+- Outcome:
+  After those fixes, the OpenAI-compatible API benchmark path started returning `HTTP 200 OK` and became runnable on routed models, subject to normal provider rate limits.
+
 ### 035 iter35_explore_mc_long_mix_ckpt100
 - Hypothesis:
   Combining the stronger long-output weighting with the small MC heuristic might preserve the `fp2` gain while recovering some multiple-choice behavior.

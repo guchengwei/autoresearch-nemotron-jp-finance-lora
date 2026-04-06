@@ -3,6 +3,37 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+_dotenv_get() {
+  local key="$1"
+  shift
+  local file
+  for file in "$@"; do
+    if [[ -f "$file" ]]; then
+      python - "$key" "$file" <<'PY'
+import sys
+from pathlib import Path
+
+key = sys.argv[1]
+path = Path(sys.argv[2])
+
+for raw_line in path.read_text().splitlines():
+    line = raw_line.strip()
+    if not line or line.startswith("#") or "=" not in line:
+        continue
+    lhs, rhs = line.split("=", 1)
+    if lhs.strip() != key:
+        continue
+    value = rhs.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
+        value = value[1:-1]
+    print(value)
+    break
+PY
+      return 0
+    fi
+  done
+}
+
 _autodetect_root() {
   if [[ -n "${ROOT_DIR:-}" ]]; then
     printf '%s\n' "$ROOT_DIR"
@@ -41,6 +72,7 @@ SCORE_SCRIPT="${SCORE_SCRIPT:-$ROOT_DIR/src/autoresearch_nemotron_jp/score_bench
 SCORE_JSON="${SCORE_JSON:-}"
 BASELINE_JSON="${BASELINE_JSON:-$ROOT_DIR/research/current_best_benchmark.json}"
 RUN_SCORE_AFTER_BENCH="${RUN_SCORE_AFTER_BENCH:-1}"
+CACHE_DB="${CACHE_DB:-}"
 
 BENCH_WANDB_LOG="${BENCH_WANDB_LOG:-1}"
 BENCH_WANDB_PROJECT="${BENCH_WANDB_PROJECT:-${WANDB_PROJECT:-nemotron-jafin}}"
@@ -88,6 +120,11 @@ if [[ -z "$SCORE_JSON" ]]; then
   SCORE_JSON="$(dirname "$OUT_JSON")/score_summary.json"
 fi
 
+if [[ -z "$CACHE_DB" ]]; then
+  CACHE_DB="$(dirname "$OUT_JSON")/responses_cache.sqlite"
+fi
+mkdir -p "$(dirname "$CACHE_DB")"
+
 # shellcheck disable=SC1090
 source "$ENV_SCRIPT"
 export QUIET_SETUP=1
@@ -104,8 +141,12 @@ case "$API_PROVIDER" in
     if [[ -z "$API_BASE_URL" ]]; then
       API_BASE_URL="https://openrouter.ai/api/v1"
     fi
+    MODEL_IMPL="openai"
     if [[ -z "$API_KEY" && -n "${OPENROUTER_API_KEY:-}" ]]; then
       API_KEY="${OPENROUTER_API_KEY}"
+    fi
+    if [[ -z "$API_KEY" ]]; then
+      API_KEY="$(_dotenv_get OPENROUTER_API_KEY "$ROOT_DIR/.env" "$BENCHMARK_REPO_DIR/.env")"
     fi
     if [[ -n "$API_KEY" ]]; then export OPENAI_API_KEY="$API_KEY"; fi
     export OPENAI_API_BASE="$API_BASE_URL"
@@ -152,6 +193,7 @@ echo "[api-bench] BENCHMARK_REPO_DIR=$BENCHMARK_REPO_DIR" | tee "$LOG_FILE"
 echo "[api-bench] API_PROVIDER=$API_PROVIDER" | tee -a "$LOG_FILE"
 echo "[api-bench] API_MODEL=$API_MODEL" | tee -a "$LOG_FILE"
 echo "[api-bench] OUT_JSON=$OUT_JSON" | tee -a "$LOG_FILE"
+echo "[api-bench] CACHE_DB=$CACHE_DB" | tee -a "$LOG_FILE"
 echo "[api-bench] TASKS=$TASKS" | tee -a "$LOG_FILE"
 echo "[api-bench] SCORE_JSON=$SCORE_JSON" | tee -a "$LOG_FILE"
 if [[ -n "$BASELINE_JSON" && -f "$BASELINE_JSON" ]]; then
@@ -164,6 +206,7 @@ python -u api_models.py \
   --model_args "$MODEL_ARGS" \
   --tasks "$TASKS" \
   --num_fewshot "$NUM_FEWSHOT" \
+  --use_cache "$CACHE_DB" \
   --output_path "$OUT_JSON" 2>&1 | tee -a "$LOG_FILE"
 
 if [[ ! -f "$OUT_JSON" ]]; then

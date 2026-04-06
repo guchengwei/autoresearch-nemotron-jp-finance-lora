@@ -125,9 +125,14 @@ Two details matter:
 ## Important caveats
 
 - CHABSA `f1` is not a standard bounded F1. The harness uses `2class_adjusted_macro_f1_score_for_chabsa`, which multiplies macro F1 by `1.5`.
+- The benchmark contract in this repo is not byte-identical to upstream `pfnet-research/japanese-lm-fin-harness`. The local harness checkout includes task and dataset patches that were already in use for the AutoResearch loop:
+  CHABSA filters out neutral, empty-target, empty-sentence, and invalid-label rows in [chabsa.py](/gen-ai/finance/japanese-lm-fin-harness/jlm_fin_eval/datasets/chabsa/chabsa.py).
+  CPA audit normalizes spreadsheet fields and skips malformed rows with missing choices or invalid answers in [cpa_audit.py](/gen-ai/finance/japanese-lm-fin-harness/jlm_fin_eval/datasets/cpa/cpa_audit.py).
+  Several task YAMLs enable `dataset_kwargs.trust_remote_code: true` in [cpa_audit.yaml](/gen-ai/finance/japanese-lm-fin-harness/jlm_fin_eval/tasks/cpa_audit/cpa_audit.yaml), [fp2.yaml](/gen-ai/finance/japanese-lm-fin-harness/jlm_fin_eval/tasks/fp2/fp2.yaml), and [security_sales_1.yaml](/gen-ai/finance/japanese-lm-fin-harness/jlm_fin_eval/tasks/security_sales_1/security_sales_1.yaml).
 - The official `japanese-lm-fin-harness` leaderboard mixes local HF models and API-backed models in the same benchmark table, so this repo follows that convention when testing external APIs.
 - In `japanese-lm-fin-harness/api_models.py`, the API path does not score multiple-choice options with true token loglikelihood. It generates a response, then resolves the answer by matching candidate choice strings in the output text.
 - So API results here are aligned with the official harness convention, but they should still be read as official-harness comparable rather than strictly apples-to-apples with local HF likelihood scoring.
+- The API benchmark path needed small local compatibility fixes in this repo. `scripts/run_api_fin_benchmark.sh` now maps OpenAI-compatible providers through the harness `openai` backend and can read API keys from `.env` when needed. The local `japanese-lm-fin-harness/api_models.py` checkout also has a compatibility patch so OpenAI-compatible routed model IDs do not fail during tokenizer selection or non-Azure client initialization.
 
 ## Optional API checks
 
