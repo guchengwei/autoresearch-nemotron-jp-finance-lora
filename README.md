@@ -25,6 +25,21 @@ Current best accepted result in this research line:
 - base model: `0.5747012732006603`
 - gain over base: `+0.0971336145712625`
 
+## Leaderboard
+
+Scores under the fixed 5-task benchmark contract. CHABSA is shown as normalized F1 (÷1.5) for readability; `score_primary` uses the ×1.5 weighted value internally.
+
+| Model | CHABSA F1† | CMA Basics acc | CPA Audit acc | FP2 acc | Sec.Sales acc | **score_primary** |
+|---|---|---|---|---|---|---|
+| Nemotron-Nano-9B-v2-Japanese (base) | 0.918 | 0.368 | 0.328 | 0.326 | 0.474 | 0.5747 |
+| Nemotron-Nano-9B-v2-Japanese + LoRA (iter16, best) | 0.925 | 0.553 | 0.328 | 0.406 | 0.684 | **0.6718** |
+| Nemotron-3-Super-120B (API, vLLM)‡ | 0.951 | 0.421 | 0.136 | 0.240 | 0.596 | 0.5640 |
+
+† Normalized macro F1 = harness `f1` ÷ 1.5. `score_primary` uses the raw harness value.  
+‡ API path scores via response text matching, not token loglikelihood — see caveats below.
+
+Per-run score snapshots: [`research/runs/`](research/runs/)
+
 ## What is in this repo
 
 - `program.md`: root research contract and operating rules

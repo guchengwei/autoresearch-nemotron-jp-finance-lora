@@ -1,0 +1,36 @@
+{
+  "run_name": "base",
+  "score_primary": 0.5747012732006603,
+  "components": {
+    "chabsa_f1": {
+      "task_prefix": "chabsa",
+      "task_key": "chabsa-1.0-0.2",
+      "metric_name": "f1,none",
+      "value": 1.3773075355939453
+    },
+    "cma_basics_acc_norm": {
+      "task_prefix": "cma_basics",
+      "task_key": "cma_basics-1.0-0.2.1",
+      "metric_name": "acc_norm,none",
+      "value": 0.3684210526315789
+    },
+    "cpa_audit_acc_norm": {
+      "task_prefix": "cpa_audit",
+      "task_key": "cpa_audit-1.0-0.2.1",
+      "metric_name": "acc_norm,none",
+      "value": 0.3277777777777778
+    },
+    "fp2_acc_norm": {
+      "task_prefix": "fp2",
+      "task_key": "fp2-1.0-0.2.1",
+      "metric_name": "acc_norm,none",
+      "value": 0.3263157894736842
+    },
+    "security_sales_1_acc_norm": {
+      "task_prefix": "security_sales_1",
+      "task_key": "security_sales_1-1.0-0.2.1",
+      "metric_name": "acc_norm,none",
+      "value": 0.47368421052631576
+    }
+  }
+}
