@@ -34,21 +34,7 @@ PY
   done
 }
 
-_autodetect_root() {
-  if [[ -n "${ROOT_DIR:-}" ]]; then
-    printf '%s\n' "$ROOT_DIR"
-    return 0
-  fi
-  for d in /gen-ai/finance /genai/finance; do
-    if [[ -d "$d" ]]; then
-      printf '%s\n' "$d"
-      return 0
-    fi
-  done
-  printf '%s\n' /gen-ai/finance
-}
-
-ROOT_DIR="$(_autodetect_root)"
+ROOT_DIR="${ROOT_DIR:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 ENV_SCRIPT="${ENV_SCRIPT:-$SCRIPT_DIR/setup_env.sh}"
 OUTPUT_BASE="${OUTPUT_BASE:-$ROOT_DIR/outputs}"
 BENCHMARK_REPO_DIR="${BENCHMARK_REPO_DIR:-}"
@@ -126,6 +112,7 @@ fi
 mkdir -p "$(dirname "$CACHE_DB")"
 
 # shellcheck disable=SC1090
+export SKIP_MAMBA=1  # mamba_ssm not needed for API benchmarking
 source "$ENV_SCRIPT"
 export QUIET_SETUP=1
 
@@ -206,6 +193,7 @@ python -u api_models.py \
   --model_args "$MODEL_ARGS" \
   --tasks "$TASKS" \
   --num_fewshot "$NUM_FEWSHOT" \
+  --trust_remote_code \
   --use_cache "$CACHE_DB" \
   --output_path "$OUT_JSON" 2>&1 | tee -a "$LOG_FILE"
 

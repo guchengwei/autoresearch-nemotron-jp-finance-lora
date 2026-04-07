@@ -34,8 +34,8 @@ _finish() {
   exit "$code"
 }
 
-ROOT_DIR="${ROOT_DIR:-/genai/finance}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="${ROOT_DIR:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 VENV_DIR="${VENV_DIR:-$ROOT_DIR/.venvs/nemotron-jafin}"
 BENCHMARK_REPO_DIR="${BENCHMARK_REPO_DIR:-$ROOT_DIR/japanese-lm-fin-harness}"
 TOOLCHAIN_PREFIX="${TOOLCHAIN_PREFIX:-$HOME/mm/toolchain}"
@@ -46,6 +46,7 @@ INSTALL_TOOLCHAIN="${INSTALL_TOOLCHAIN:-auto}"
 INSTALL_FLASH_ATTN="${INSTALL_FLASH_ATTN:-0}"
 INSTALL_BENCHMARK_REPO="${INSTALL_BENCHMARK_REPO:-1}"
 FORCE_REINSTALL_MAMBA_PACKAGES="${FORCE_REINSTALL_MAMBA_PACKAGES:-0}"
+SKIP_MAMBA="${SKIP_MAMBA:-0}"
 REQ_FILE="${REQ_FILE:-$SCRIPT_DIR/requirements_nemotron_jafin.txt}"
 MAX_JOBS="${MAX_JOBS:-8}"
 
@@ -154,7 +155,9 @@ _prepare_build_toolchain_if_needed() {
 }
 
 _need_mamba_install=0
-if [[ "$FORCE_REINSTALL_MAMBA_PACKAGES" == "1" ]]; then
+if [[ "$SKIP_MAMBA" == "1" ]]; then
+  echo "[setup] SKIP_MAMBA=1: skipping mamba_ssm / causal_conv1d install"
+elif [[ "$FORCE_REINSTALL_MAMBA_PACKAGES" == "1" ]]; then
   _need_mamba_install=1
 else
   if ! python - <<'PY' >/dev/null 2>&1
@@ -174,7 +177,7 @@ if [[ "$_need_mamba_install" == "1" ]]; then
   python -m pip install --no-build-isolation --upgrade \
     "causal-conv1d>=1.2.0" \
     "mamba-ssm"
-else
+elif [[ "$SKIP_MAMBA" != "1" ]]; then
   echo "[setup] mamba_ssm and causal_conv1d already importable"
 fi
 
@@ -187,7 +190,7 @@ if [[ "$INSTALL_FLASH_ATTN" == "1" ]]; then
 fi
 
 if [[ "$INSTALL_BENCHMARK_REPO" == "1" ]]; then
-  if [[ ! -d "$BENCHMARK_REPO_DIR/.git" ]]; then
+  if [[ ! -e "$BENCHMARK_REPO_DIR/.git" ]]; then
     echo "[setup] cloning benchmark harness into $BENCHMARK_REPO_DIR"
     git clone https://github.com/pfnet-research/japanese-lm-fin-harness "$BENCHMARK_REPO_DIR"
   fi
@@ -205,7 +208,11 @@ if [[ "$INSTALL_BENCHMARK_REPO" == "1" ]]; then
     "transformers-stream-generator>=0.0.4" \
     "einops>=0.7.0" \
     "python-dotenv>=1.1.1" \
-    "protobuf<3.21"
+    "anthropic>=0.40.0" \
+    "openai>=1.50.0" \
+    "vertexai>=1.49.0" \
+    "google-cloud-aiplatform>=1.49.0" \
+    "ray>=2.10.0"
 
   python -m pip install --no-deps -e "$BENCHMARK_REPO_DIR"
 fi

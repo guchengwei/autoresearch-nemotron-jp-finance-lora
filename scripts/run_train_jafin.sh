@@ -2,16 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT_DIR="${ROOT_DIR:-}"
-if [[ -z "$ROOT_DIR" ]]; then
-  for d in /gen-ai/finance /genai/finance; do
-    if [[ -d "$d" ]]; then
-      ROOT_DIR="$d"
-      break
-    fi
-  done
-fi
-ROOT_DIR="${ROOT_DIR:-/gen-ai/finance}"
+ROOT_DIR="${ROOT_DIR:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 
 ENV_SCRIPT="${ENV_SCRIPT:-$SCRIPT_DIR/setup_env.sh}"
 QUIET_SETUP=1

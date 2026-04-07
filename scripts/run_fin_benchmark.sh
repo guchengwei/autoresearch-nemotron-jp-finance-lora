@@ -2,20 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-_autodetect_root() {
-  if [[ -n "${ROOT_DIR:-}" ]]; then
-    printf '%s\n' "$ROOT_DIR"
-    return 0
-  fi
-  for d in /gen-ai/finance /genai/finance; do
-    if [[ -d "$d" ]]; then
-      printf '%s\n' "$d"
-      return 0
-    fi
-  done
-  printf '%s\n' /gen-ai/finance
-}
-ROOT_DIR="$(_autodetect_root)"
+ROOT_DIR="${ROOT_DIR:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 ENV_SCRIPT="${ENV_SCRIPT:-$SCRIPT_DIR/setup_env.sh}"
 OUTPUT_BASE="${OUTPUT_BASE:-$ROOT_DIR/outputs}"
 BENCHMARK_REPO_DIR="${BENCHMARK_REPO_DIR:-}"
