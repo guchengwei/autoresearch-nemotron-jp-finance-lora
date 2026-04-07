@@ -25,6 +25,23 @@
 - base model: `0.5747012732006603`
 - base からの改善幅: `+0.0971336145712625`
 
+## Leaderboard
+
+固定 5 タスク契約でのスコアです。見やすさのため CHABSA は正規化 F1（÷1.5）で表示しています。`score_primary` では内部的に生の harness 値を使っています。
+
+| Model | CHABSA F1† | CMA Basics acc | CPA Audit acc | FP2 acc | Sec.Sales acc | **score_primary** |
+|---|---|---|---|---|---|---|
+| GPT-5.2 Chat (API, OpenRouter)‡ | 0.958 | 0.789 | 0.403 | 0.792 | 0.702 | **0.8244** |
+| Nemotron-Nano-9B-v2-Japanese + LoRA (iter16, best) | 0.925 | 0.553 | 0.328 | 0.406 | 0.684 | **0.6718** |
+| GPT-5 Chat (API, OpenRouter)‡ | 0.942 | 0.737 | 0.133 | 0.427 | 0.632 | 0.6683 |
+| Nemotron-Nano-9B-v2-Japanese (base) | 0.918 | 0.368 | 0.328 | 0.326 | 0.474 | 0.5747 |
+| Nemotron-3-Super-120B (API, vLLM)‡ | 0.951 | 0.421 | 0.136 | 0.240 | 0.596 | 0.5640 |
+
+† 正規化 macro F1 = harness の `f1` ÷ 1.5。`score_primary` では生の harness 値を使います。  
+‡ API 経路のスコアは token loglikelihood ではなく応答テキスト照合ベースです。詳細は caveats を参照してください。
+
+Per-run score snapshots: [`research/runs/`](research/runs/)
+
 ## 主な構成
 
 - `program.md`: 研究ルールと運用契約をまとめたルート文書

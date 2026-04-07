@@ -1,0 +1,118 @@
+{
+  "benchmark_json": "/gen-ai/finance/outputs/api_openrouter_gpt5chat_full_20260403/benchmark/api/result_2026-04-03T07-58-25.520087.json",
+  "task_prefixes": [
+    "chabsa",
+    "cma_basics",
+    "cpa_audit",
+    "fp2",
+    "security_sales_1"
+  ],
+  "score_primary": 0.6683365932983135,
+  "components": {
+    "chabsa_f1": {
+      "task_prefix": "chabsa",
+      "task_key": "chabsa-1.0-0.2",
+      "metric_name": "f1,none",
+      "value": 1.4125601594740238,
+      "n_original": 7465,
+      "n_effective": 7465
+    },
+    "cma_basics_acc_norm": {
+      "task_prefix": "cma_basics",
+      "task_key": "cma_basics-1.0-0.2.1",
+      "metric_name": "acc_norm,none",
+      "value": 0.7368421052631579,
+      "n_original": 38,
+      "n_effective": 38
+    },
+    "cpa_audit_acc_norm": {
+      "task_prefix": "cpa_audit",
+      "task_key": "cpa_audit-1.0-0.2.1",
+      "metric_name": "acc_norm,none",
+      "value": 0.13333333333333333,
+      "n_original": 360,
+      "n_effective": 360
+    },
+    "fp2_acc_norm": {
+      "task_prefix": "fp2",
+      "task_key": "fp2-1.0-0.2.1",
+      "metric_name": "acc_norm,none",
+      "value": 0.42736842105263156,
+      "n_original": 475,
+      "n_effective": 475
+    },
+    "security_sales_1_acc_norm": {
+      "task_prefix": "security_sales_1",
+      "task_key": "security_sales_1-1.0-0.2.1",
+      "metric_name": "acc_norm,none",
+      "value": 0.631578947368421,
+      "n_original": 57,
+      "n_effective": 57
+    }
+  },
+  "missing_task_prefixes": [],
+  "baseline_json": "/gen-ai/finance/research/current_best_benchmark.json",
+  "baseline_scored": {
+    "score_primary": 0.6718348877719228,
+    "components": {
+      "chabsa_f1": {
+        "task_prefix": "chabsa",
+        "task_key": "chabsa-1.0-0.2",
+        "metric_name": "f1,none",
+        "value": 1.3882387663449938,
+        "n_original": 7465,
+        "n_effective": 7465
+      },
+      "cma_basics_acc_norm": {
+        "task_prefix": "cma_basics",
+        "task_key": "cma_basics-1.0-0.2.1",
+        "metric_name": "acc_norm,none",
+        "value": 0.5526315789473685,
+        "n_original": 38,
+        "n_effective": 38
+      },
+      "cpa_audit_acc_norm": {
+        "task_prefix": "cpa_audit",
+        "task_key": "cpa_audit-1.0-0.2.1",
+        "metric_name": "acc_norm,none",
+        "value": 0.3277777777777778,
+        "n_original": 360,
+        "n_effective": 360
+      },
+      "fp2_acc_norm": {
+        "task_prefix": "fp2",
+        "task_key": "fp2-1.0-0.2.1",
+        "metric_name": "acc_norm,none",
+        "value": 0.4063157894736842,
+        "n_original": 475,
+        "n_effective": 475
+      },
+      "security_sales_1_acc_norm": {
+        "task_prefix": "security_sales_1",
+        "task_key": "security_sales_1-1.0-0.2.1",
+        "metric_name": "acc_norm,none",
+        "value": 0.6842105263157895,
+        "n_original": 57,
+        "n_effective": 57
+      }
+    },
+    "missing_task_prefixes": []
+  },
+  "comparison": {
+    "baseline_score_primary": 0.6718348877719228,
+    "candidate_score_primary": 0.6683365932983135,
+    "delta_score_primary": -0.003498294473609276,
+    "component_deltas": {
+      "chabsa_f1": 0.024321393129030033,
+      "cma_basics_acc_norm": 0.18421052631578938,
+      "cpa_audit_acc_norm": -0.19444444444444445,
+      "fp2_acc_norm": 0.02105263157894738,
+      "security_sales_1_acc_norm": -0.052631578947368474
+    },
+    "improved_components": 3,
+    "bad_regressions": 2,
+    "accepted": false,
+    "reason": "delta_score=-0.003498, improved_components=3, bad_regressions=2"
+  },
+  "wandb_url": "https://wandb.ai/gu-c/nemotron-jafin/runs/4b9zt5x3"
+}
