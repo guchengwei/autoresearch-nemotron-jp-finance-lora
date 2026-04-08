@@ -152,40 +152,6 @@ Default W&B behavior:
 - group: `RUN_NAME`
 - run name: `<RUN_NAME>-base` or `<RUN_NAME>-merged`
 
-## API benchmark launcher
-
-Run API-backed benchmark models with:
-
-```bash
-RUN_NAME=<RUN_NAME> \
-API_PROVIDER=openrouter \
-API_MODEL=anthropic/claude-sonnet-4 \
-TASKS='chabsa-1.0-0.2,cma_basics-1.0-0.2.1,cpa_audit-1.0-0.2.1,fp2-1.0-0.2.1,security_sales_1-1.0-0.2.1' \
-bash scripts/run_api_fin_benchmark.sh
-```
-
-The API benchmark wrapper will:
-- run `api_models.py`
-- write `benchmark/api/result.json`
-- call `src/autoresearch_nemotron_jp/score_benchmark.py`
-- write `score_summary.json`
-- log benchmark metrics and artifacts to W&B
-
-Supported providers include:
-- `openai`
-- `openrouter`
-- `anthropic`
-- `azure-openai`
-- `vertexai`
-- `self-hosted-1`
-- `self-hosted-chat-1`
-- `nvidia-openai`
-
-Official-comparison note:
-- the upstream `japanese-lm-fin-harness` leaderboard mixes local HF models and API-backed models in one table
-- this repo may run API checks under that same official convention
-- the API path still uses the upstream generation-and-match approximation rather than true multiple-choice loglikelihood scoring
-
 ## W&B tracking contract
 
 Training and benchmark must both be tracked.

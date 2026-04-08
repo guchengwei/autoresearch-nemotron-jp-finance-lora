@@ -80,6 +80,6 @@ cat <<MSG
 [train] done
 [train] merged checkpoint: $OUTPUT_DIR/merged
 [train] next benchmark commands:
-  RUN_NAME=$RUN_NAME BENCH_MODE=base   TASKS='chabsa-1.0-0.2,cma_basics-1.0-0.2.1,cpa_audit-1.0-0.2.1,fp2-1.0-0.2.1,security_sales_1-1.0-0.2.1' bash 47_run_fin_benchmark.sh
-  RUN_NAME=$RUN_NAME BENCH_MODE=merged TASKS='chabsa-1.0-0.2,cma_basics-1.0-0.2.1,cpa_audit-1.0-0.2.1,fp2-1.0-0.2.1,security_sales_1-1.0-0.2.1' bash 47_run_fin_benchmark.sh
+  RUN_NAME=$RUN_NAME BENCH_MODE=base   TASKS='chabsa-1.0-0.2,cma_basics-1.0-0.2.1,cpa_audit-1.0-0.2.1,fp2-1.0-0.2.1,security_sales_1-1.0-0.2.1' bash scripts/run_fin_benchmark.sh
+  RUN_NAME=$RUN_NAME BENCH_MODE=merged TASKS='chabsa-1.0-0.2,cma_basics-1.0-0.2.1,cpa_audit-1.0-0.2.1,fp2-1.0-0.2.1,security_sales_1-1.0-0.2.1' bash scripts/run_fin_benchmark.sh
 MSG

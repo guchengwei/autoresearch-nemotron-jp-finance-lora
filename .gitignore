@@ -22,3 +22,5 @@ repo_map.md
 *.db
 *.sqlite
 *.sqlite3
+
+tmp/
