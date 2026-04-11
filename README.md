@@ -6,8 +6,8 @@ This repository is inspired by Andrej Karpathy's [autoresearch](https://github.c
 
 This repo packages an AutoResearch-style workflow for:
 
-- LoRA fine-tuning `nvidia/NVIDIA-Nemotron-Nano-9B-v2-Japanese` on `Sakaji-Lab/JaFIn`
-- benchmarking against a pinned `japanese-lm-fin-harness` fork submodule
+- LoRA fine-tuning [`nvidia/NVIDIA-Nemotron-Nano-9B-v2-Japanese`](https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2-Japanese) on [`Sakaji-Lab/JaFIn`](https://huggingface.co/datasets/Sakaji-Lab/JaFIn)
+- benchmarking against a pinned [`japanese-lm-fin-harness`](https://github.com/guchengwei/japanese-lm-fin-harness) fork submodule
 - keeping the research loop reproducible and inspectable
 
 ## How to use this repo
@@ -40,7 +40,7 @@ Scores under the fixed 5-task benchmark contract. CHABSA is shown as normalized 
 | Nemotron-Nano-9B-v2-Japanese + LoRA (iter16, best) | 0.925 | 0.553 | 0.328 | 0.406 | 0.684 | **0.6718** |
 | GPT-5 Chat (API, OpenRouter)‡ | 0.942 | 0.737 | 0.133 | 0.427 | 0.632 | 0.6683 |
 | Nemotron-Nano-9B-v2-Japanese (base) | 0.918 | 0.368 | 0.328 | 0.326 | 0.474 | 0.5747 |
-| Nemotron-3-Super-120B (API, vLLM)‡ | 0.951 | 0.421 | 0.136 | 0.240 | 0.596 | 0.5640 |
+| Nemotron-3-Super-120B (API, [vLLM](https://github.com/vllm-project/vllm))‡ | 0.951 | 0.421 | 0.136 | 0.240 | 0.596 | 0.5640 |
 
 † Normalized macro F1 = harness `f1` ÷ 1.5. `score_primary` uses the raw harness value.  
 ‡ API path scores via response text matching, not token loglikelihood — see caveats below.
@@ -163,7 +163,7 @@ Two details matter:
 ## Important caveats
 
 - CHABSA `f1` is not a standard bounded F1. The harness uses `2class_adjusted_macro_f1_score_for_chabsa`, which multiplies macro F1 by `1.5`.
-- The benchmark contract in this repo is not byte-identical to upstream `pfnet-research/japanese-lm-fin-harness`. This repo pins the harness as a submodule to the fork [`guchengwei/japanese-lm-fin-harness`](https://github.com/guchengwei/japanese-lm-fin-harness), which carries the task and dataset patches used in the AutoResearch loop:
+- The benchmark contract in this repo is not byte-identical to upstream [`pfnet-research/japanese-lm-fin-harness`](https://github.com/pfnet-research/japanese-lm-fin-harness). This repo pins the harness as a submodule to the fork [`guchengwei/japanese-lm-fin-harness`](https://github.com/guchengwei/japanese-lm-fin-harness), which carries the task and dataset patches used in the AutoResearch loop:
   CHABSA filters out neutral, empty-target, empty-sentence, and invalid-label rows in [chabsa.py](japanese-lm-fin-harness/jlm_fin_eval/datasets/chabsa/chabsa.py).
   CPA audit normalizes spreadsheet fields and skips malformed rows with missing choices or invalid answers in [cpa_audit.py](japanese-lm-fin-harness/jlm_fin_eval/datasets/cpa/cpa_audit.py).
   Several task YAMLs enable `dataset_kwargs.trust_remote_code: true` in [cpa_audit.yaml](japanese-lm-fin-harness/jlm_fin_eval/tasks/cpa_audit/cpa_audit.yaml), [fp2.yaml](japanese-lm-fin-harness/jlm_fin_eval/tasks/fp2/fp2.yaml), and [security_sales_1.yaml](japanese-lm-fin-harness/jlm_fin_eval/tasks/security_sales_1/security_sales_1.yaml).
