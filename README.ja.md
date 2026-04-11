@@ -6,8 +6,8 @@ Andrej Karpathy の [autoresearch](https://github.com/karpathy/autoresearch) に
 
 実装しているワークフロー:
 
-- `nvidia/NVIDIA-Nemotron-Nano-9B-v2-Japanese` を `Sakaji-Lab/JaFIn` で LoRA ファインチューニング
-- fork した `japanese-lm-fin-harness` を submodule として固定した状態で評価
+- [`nvidia/NVIDIA-Nemotron-Nano-9B-v2-Japanese`](https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2-Japanese) を [`Sakaji-Lab/JaFIn`](https://huggingface.co/datasets/Sakaji-Lab/JaFIn) で LoRA ファインチューニング
+- fork した [`japanese-lm-fin-harness`](https://github.com/guchengwei/japanese-lm-fin-harness) を submodule として固定した状態で評価
 - 実験ループを再現しやすい形で維持
 
 ## このリポジトリの使い方
@@ -42,7 +42,7 @@ Andrej Karpathy の [autoresearch](https://github.com/karpathy/autoresearch) に
 | Nemotron-Nano-9B-v2-Japanese + LoRA (iter16, best) | 0.925 | 0.553 | 0.328 | 0.406 | 0.684 | **0.6718** |
 | GPT-5 Chat (API, OpenRouter)‡ | 0.942 | 0.737 | 0.133 | 0.427 | 0.632 | 0.6683 |
 | Nemotron-Nano-9B-v2-Japanese (base) | 0.918 | 0.368 | 0.328 | 0.326 | 0.474 | 0.5747 |
-| Nemotron-3-Super-120B (API, vLLM)‡ | 0.951 | 0.421 | 0.136 | 0.240 | 0.596 | 0.5640 |
+| Nemotron-3-Super-120B (API, [vLLM](https://github.com/vllm-project/vllm))‡ | 0.951 | 0.421 | 0.136 | 0.240 | 0.596 | 0.5640 |
 
 † 正規化 macro F1 = harness の `f1` ÷ 1.5。`score_primary` では生の harness 値を使います。  
 ‡ API 経路のスコアはトークン対数尤度ではなく応答テキスト照合ベースです。詳細は注意事項を参照してください。
@@ -165,7 +165,7 @@ bash scripts/run_fin_benchmark.sh
 ## 重要な注意事項
 
 - CHABSA の `f1` は通常の 0〜1 の F1 ではありません。harness 内で `2class_adjusted_macro_f1_score_for_chabsa` が使われており、macro F1 を 1.5 倍した値になります。1.0 を超えることがあるため注意してください。
-- このリポジトリのベンチマーク契約は upstream の `pfnet-research/japanese-lm-fin-harness` と完全一致ではありません。この repo では harness を fork [`guchengwei/japanese-lm-fin-harness`](https://github.com/guchengwei/japanese-lm-fin-harness) の submodule として固定し、AutoResearch で使ってきたパッチを保持しています。
+- このリポジトリのベンチマーク契約は upstream の [`pfnet-research/japanese-lm-fin-harness`](https://github.com/pfnet-research/japanese-lm-fin-harness) と完全一致ではありません。この repo では harness を fork [`guchengwei/japanese-lm-fin-harness`](https://github.com/guchengwei/japanese-lm-fin-harness) の submodule として固定し、AutoResearch で使ってきたパッチを保持しています。
   CHABSA では neutral・空 target・空 sentence・不正 label を [chabsa.py](japanese-lm-fin-harness/jlm_fin_eval/datasets/chabsa/chabsa.py) で除外しています。
   CPA audit では表計算の値を正規化し、選択肢欠損や answer 不正の行を [cpa_audit.py](japanese-lm-fin-harness/jlm_fin_eval/datasets/cpa/cpa_audit.py) でスキップしています。
   [cpa_audit.yaml](japanese-lm-fin-harness/jlm_fin_eval/tasks/cpa_audit/cpa_audit.yaml)・[fp2.yaml](japanese-lm-fin-harness/jlm_fin_eval/tasks/fp2/fp2.yaml)・[security_sales_1.yaml](japanese-lm-fin-harness/jlm_fin_eval/tasks/security_sales_1/security_sales_1.yaml) では `dataset_kwargs.trust_remote_code: true` を有効にしています。
