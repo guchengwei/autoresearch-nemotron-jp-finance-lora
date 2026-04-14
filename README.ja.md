@@ -166,9 +166,9 @@ bash scripts/run_fin_benchmark.sh
 
 - CHABSA の `f1` は通常の 0〜1 の F1 ではありません。harness 内で `2class_adjusted_macro_f1_score_for_chabsa` が使われており、macro F1 を 1.5 倍した値になります。1.0 を超えることがあるため注意してください。
 - このリポジトリのベンチマーク契約は upstream の [`pfnet-research/japanese-lm-fin-harness`](https://github.com/pfnet-research/japanese-lm-fin-harness) と完全一致ではありません。この repo では harness を fork [`guchengwei/japanese-lm-fin-harness`](https://github.com/guchengwei/japanese-lm-fin-harness) の submodule として固定し、AutoResearch で使ってきたパッチを保持しています。
-  CHABSA では neutral・空 target・空 sentence・不正 label を [chabsa.py](japanese-lm-fin-harness/jlm_fin_eval/datasets/chabsa/chabsa.py) で除外しています。
-  CPA audit では表計算の値を正規化し、選択肢欠損や answer 不正の行を [cpa_audit.py](japanese-lm-fin-harness/jlm_fin_eval/datasets/cpa/cpa_audit.py) でスキップしています。
-  [cpa_audit.yaml](japanese-lm-fin-harness/jlm_fin_eval/tasks/cpa_audit/cpa_audit.yaml)・[fp2.yaml](japanese-lm-fin-harness/jlm_fin_eval/tasks/fp2/fp2.yaml)・[security_sales_1.yaml](japanese-lm-fin-harness/jlm_fin_eval/tasks/security_sales_1/security_sales_1.yaml) では `dataset_kwargs.trust_remote_code: true` を有効にしています。
+  CHABSA では neutral・空 target・空 sentence・不正 label を [chabsa.py](https://github.com/guchengwei/japanese-lm-fin-harness/blob/main/jlm_fin_eval/datasets/chabsa/chabsa.py) で除外しています。
+  CPA audit では表計算の値を正規化し、選択肢欠損や answer 不正の行を [cpa_audit.py](https://github.com/guchengwei/japanese-lm-fin-harness/blob/main/jlm_fin_eval/datasets/cpa/cpa_audit.py) でスキップしています。
+  [cpa_audit.yaml](https://github.com/guchengwei/japanese-lm-fin-harness/blob/main/jlm_fin_eval/tasks/cpa_audit/cpa_audit.yaml)・[fp2.yaml](https://github.com/guchengwei/japanese-lm-fin-harness/blob/main/jlm_fin_eval/tasks/fp2/fp2.yaml)・[security_sales_1.yaml](https://github.com/guchengwei/japanese-lm-fin-harness/blob/main/jlm_fin_eval/tasks/security_sales_1/security_sales_1.yaml) では `dataset_kwargs.trust_remote_code: true` を有効にしています。
 - 公式の `japanese-lm-fin-harness` リーダーボードはローカル HF モデルと API 経由モデルを同一テーブルで扱っており、このリポジトリも同じ運用に従います。
 - API 経路（`japanese-lm-fin-harness/api_models.py`）はトークンごとの対数尤度を比較する方式ではありません。まず応答テキストを生成し、その中にどの選択肢文字列が現れたかで判定します。そのため API スコアはローカル HF の尤度評価と厳密には同条件ではなく、公式 harness 準拠の参考値として扱ってください。
 - API ベンチマーク経路にはこのリポジトリ側で互換修正を加えています。`scripts/run_api_fin_benchmark.sh` は OpenAI 互換 provider を harness 側の `openai` backend に流し、`.env` から API key も読めるようにしました。また固定した `japanese-lm-fin-harness/api_models.py` に、OpenAI 互換の routed model ID が tokenizer 選択や非 Azure endpoint の初期化で落ちないようにするパッチを入れています。
